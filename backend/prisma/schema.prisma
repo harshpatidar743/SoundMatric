@@ -1,0 +1,146 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Brand {
+  id        String    @id @default(cuid())
+  name      String    @unique
+  slug      String    @unique
+  logo      String?
+  products  Product[]
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+}
+
+model Category {
+  id       String    @id @default(cuid())
+  name     String    @unique
+  slug     String    @unique
+  products Product[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Product {
+  id           String          @id @default(cuid())
+  name         String
+  slug         String          @unique
+  description  String?
+  brand        Brand           @relation(fields: [brandId], references: [id])
+  brandId      String
+  category     Category        @relation(fields: [categoryId], references: [id])
+  categoryId   String
+  price        Float
+  rating       Float           @default(0)
+  reviewCount  Int             @default(0)
+  launchDate   DateTime?
+  image        String
+  specs        ProductSpec?
+  prices       ProductPrice[]
+  createdAt    DateTime        @default(now())
+  updatedAt    DateTime        @updatedAt
+
+  @@index([brandId])
+  @@index([categoryId])
+  @@index([slug])
+}
+
+model ProductSpec {
+  id               String  @id @default(cuid())
+  product          Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  productId        String  @unique
+
+  // General
+  model            String?
+  title            String?
+  warranty         String?
+  boxContents     String?
+
+  // Design
+  type             String?
+  design           String?
+  openOrClosedBack String?
+  fit              String?
+
+  // Performance
+  driverType       String?
+
+  // Physical Design
+  cableLength      String?
+  foldableDesign   Boolean @default(false)
+  colours          String?
+  driverSize       String?
+
+  // Features
+  tangleFree       Boolean @default(false)
+  callControl      String?
+  musicControl     String?
+  otherControl     String?
+
+  // Connectivity
+  connector        String?
+
+  // Microphone
+  microphone       Boolean @default(false)
+
+  // Compatibility
+  compatibleModels String?
+
+  // Battery (for wireless)
+  batteryLife      String?
+  chargingTime     String?
+
+  // Bluetooth (for wireless)
+  bluetoothVersion String?
+  bluetoothRange   String?
+
+  // Audio
+  frequencyResponse String?
+  impedance        String?
+  sensitivity      String?
+
+  // ANC
+  anc              Boolean @default(false)
+
+  // Water Resistance
+  waterResistance  String?
+
+  // Weight
+  weight           String?
+
+  // Additional
+  connectivity     String?
+}
+
+model ProductPrice {
+  id            String  @id @default(cuid())
+  product       Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  productId     String
+  platform      String
+  price         Float
+  affiliateLink String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([productId])
+}
+
+model User {
+  id        String   @id @default(cuid())
+  name      String
+  email     String   @unique
+  password  String
+  role      Role     @default(USER)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+enum Role {
+  USER
+  ADMIN
+}
